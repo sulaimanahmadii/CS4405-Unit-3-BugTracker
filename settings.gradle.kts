@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BugTracker"
+rootProject.name = "CS4405 - Unit 3 - BugTracker"
 include(":app")

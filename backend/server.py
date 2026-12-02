@@ -30,6 +30,7 @@ def serve(host="127.0.0.1", port=8765, database="bugs.sqlite3"):
                 return self.respond(404, {"error": "Not found"})
             with sqlite3.connect(database) as db:
                 bugs = [json.loads(row[0]) for row in db.execute("SELECT body FROM bugs ORDER BY id")]
+                for bug in bugs: bug.setdefault("createdAt", 0)
             self.respond(200, bugs)
 
         def do_PUT(self):
@@ -62,6 +63,7 @@ def serve(host="127.0.0.1", port=8765, database="bugs.sqlite3"):
                 current = db.execute("SELECT body FROM bugs WHERE id=?", (bug["id"],)).fetchone()
                 # Server arrival order wins; a pending local edit intentionally wins on upload.
                 result = {key: bug[key] for key in ("id", "title", "description", "status", "priority", "revision", "deleted")}
+                result["createdAt"] = json.loads(current[0]).get("createdAt", 0) if current else bug.get("createdAt", 0)
                 result["version"] = json.loads(current[0])["version"] + 1 if current else 1
                 result["dirty"] = False
                 body = json.dumps(result)
