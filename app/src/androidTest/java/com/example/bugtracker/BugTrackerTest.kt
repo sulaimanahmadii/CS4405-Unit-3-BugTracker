@@ -19,7 +19,10 @@ class BugTrackerTest {
             val bug = Bug().apply { id = "test"; title = "Crash"; revision = "one" }
             db.bugs().put(bug)
             assertEquals("Crash", db.bugs().get("test").title)
+            assertTrue(db.bugs().get("test").createdAt > 0)
+            val created = db.bugs().get("test").createdAt
             bug.title = "Updated"; bug.revision = "two"; db.bugs().put(bug)
+            assertEquals(created, db.bugs().get("test").createdAt)
             assertEquals(0, db.bugs().acknowledge("test", "one", 1))
             assertTrue(db.bugs().get("test").dirty)
             assertEquals(1, db.bugs().acknowledge("test", "two", 2))
@@ -37,6 +40,7 @@ class BugTrackerTest {
         db.bugs().put(bug)
         Sync.run(context)
         assertFalse(db.bugs().get(id).dirty)
+        assertEquals(bug.createdAt, Sync.api.list().first { it.id == id }.createdAt)
         assertTrue(Sync.api.list().any { it.id == id && it.title == "Integration test" })
         val remote = Sync.api.list().first { it.id == id }
         remote.title = "Changed on backend"; remote.revision = UUID.randomUUID().toString()
@@ -71,4 +75,21 @@ class BugTrackerTest {
         BugRepository(context).delete(id)
         Sync.run(context)
     }
+    @Test fun migratesLegacyDatabaseWithoutLosingBugs() {
+        val name = "migration-${UUID.randomUUID()}.db"
+        val file = context.getDatabasePath(name)
+        file.parentFile!!.mkdirs()
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
+            old.execSQL("CREATE TABLE bugs (id TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL, status TEXT NOT NULL, priority TEXT NOT NULL, revision TEXT NOT NULL, version INTEGER NOT NULL, deleted INTEGER NOT NULL, dirty INTEGER NOT NULL)")
+            old.execSQL("INSERT INTO bugs VALUES ('legacy','Preserved issue','','Open','Medium','old',0,0,1)")
+            old.version = 1
+        }
+        val migrated = Room.databaseBuilder(context, BugDatabase::class.java, name).addMigrations(BugDatabase.MIGRATION_1_2).build()
+        try {
+            assertEquals("Preserved issue", migrated.bugs().get("legacy").title)
+            assertEquals(0L, migrated.bugs().get("legacy").createdAt)
+            assertTrue(migrated.bugs().get("legacy").dirty)
+        } finally { migrated.close(); context.deleteDatabase(name) }
+    }
+
 }

@@ -1,4 +1,4 @@
-# BugTracker
+# CS4405 - Unit 3 - BugTracker
 
 Android Studio project: Kotlin + Jetpack Compose, package `com.example.bugtracker`, minimum API 26.
 
@@ -25,7 +25,7 @@ No Google login is needed. The backend uses Python's standard library and saves 
 ## Features and design
 
 - Room stores bugs locally. The Kotlin repository performs database writes off the UI thread; Java Room declarations use the standard annotation processor.
-- Compose supports create, read, update, and delete with title, description, status, and priority. Blank titles cannot be saved. Deletions are confirmed and retained as tombstones for sync.
+- Compose supports create, read, update, and delete with title, description, status, priority, and creation date. Blank titles cannot be saved. Deletions are confirmed and retained as tombstones for sync.
 - Drafts use `rememberSaveable` for recreation and device preferences for relaunch/process loss. Successful saves and Clear draft remove the draft.
 - Retrofit uploads pending changes and downloads server records, including deletions. UUID identifiers and mutation revisions make retried uploads idempotent.
 - A worker acknowledges only the exact revision uploaded, so a newer local edit remains pending. Downloads do not overwrite dirty local records. Server-assigned versions prevent older downloads replacing newer clean records.
@@ -48,3 +48,5 @@ For a manual retry demo, stop the backend, create a bug, and observe Pending syn
 ## Limits
 
 This is a local coursework demo backend, without accounts, authentication, HTTPS hosting, pagination, or production deployment. Debug permits HTTP only for loopback; release builds do not permit this HTTP endpoint. A production server requires an HTTPS base URL and an authentication/security design. It has not been published to a store or remote Git host. Minimum API 26 is configured; testing on one newer emulator does not prove compatibility on every device or API level. See the accompanying evidence report for what actually ran and passed.
+
+The v2 Room schema adds immutable `createdAt` timestamps. Migration 1→2 preserves existing records and marks their unknown original creation time as zero; the UI explicitly labels these legacy dates unavailable rather than inventing dates.

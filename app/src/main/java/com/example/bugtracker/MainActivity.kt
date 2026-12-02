@@ -2,6 +2,9 @@ package com.example.bugtracker
 
 import android.content.Context
 import android.os.Bundle
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -48,7 +51,7 @@ fun BugTracker() {
         .putString("status", status).putString("priority", priority).putString("id", editId).apply() }
     fun reset() { title = ""; description = ""; editId = null; status = "Open"; priority = "Medium"; persist() }
     val pending by repo.pendingCount.observeAsState(0)
-    Scaffold(topBar = { TopAppBar(title = { Text("BugTracker") }, actions = {
+    Scaffold(topBar = { TopAppBar(title = { Text("CS4405 - Unit 3 - BugTracker") }, actions = {
         TextButton(onClick = { Sync.enqueue(context) }) { Text("Sync now") }
     }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -97,6 +100,7 @@ fun BugTracker() {
                 OutlinedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(bug.title, style = MaterialTheme.typography.titleMedium)
+                        Text(if (bug.createdAt > 0) "Created " + DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(bug.createdAt)) else "Creation date unavailable (legacy record)", style = MaterialTheme.typography.bodySmall)
                         if (bug.description.isNotEmpty()) Text(bug.description)
                         Text("${bug.status} · ${bug.priority} · ${if (bug.dirty) "Pending sync" else "Synced"}", style = MaterialTheme.typography.bodySmall)
                         Row {
