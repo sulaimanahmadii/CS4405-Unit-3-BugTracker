@@ -47,6 +47,6 @@ For a manual retry demo, stop the backend, create a bug, and observe Pending syn
 
 ## Limits
 
-This is a local coursework demo backend, without accounts, authentication, HTTPS hosting, pagination, or production deployment. Debug permits HTTP only for loopback; release builds do not permit this HTTP endpoint. A production server requires an HTTPS base URL and an authentication/security design. It has not been published to a store or remote Git host. Minimum API 26 is configured; testing on one newer emulator does not prove compatibility on every device or API level. See the accompanying evidence report for what actually ran and passed.
+This is a local coursework demo backend, without accounts, authentication, HTTPS hosting, pagination, or production deployment. Debug permits HTTP only for loopback; release builds do not permit this HTTP endpoint. A production server requires an HTTPS base URL and an authentication/security design. The source and feature/hotfix branches are published at https://github.com/sulaimanahmadii/CS4405-Unit-3-BugTracker. It has not been published to an app store. Minimum API 26 is configured; testing on one newer emulator does not prove compatibility on every device or API level. See the accompanying evidence report for what actually ran and passed.
 
 The v2 Room schema adds immutable `createdAt` timestamps. Migration 1→2 preserves existing records and marks their unknown original creation time as zero; the UI explicitly labels these legacy dates unavailable rather than inventing dates.
