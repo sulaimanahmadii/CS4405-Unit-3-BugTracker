@@ -2,6 +2,7 @@ package com.example.bugtracker
 
 import android.content.Context
 import androidx.work.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
@@ -57,6 +58,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             Sync.run(applicationContext)
             prefs.edit().putString("message", "Synced successfully").apply()
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: IOException) {
             prefs.edit().putString("message", "Server unavailable — retry queued").apply()
             Result.retry()

@@ -8,6 +8,7 @@ import java.util.UUID
 class BugRepository(context: Context) {
     private val db = BugDatabase.get(context)
     val bugs = db.bugs().observe()
+    val pendingCount = db.bugs().pendingCount()
     suspend fun save(id: String?, title: String, description: String, status: String, priority: String) = withContext(Dispatchers.IO) {
         require(title.isNotBlank()) { "Enter a title" }
         db.runInTransaction {
