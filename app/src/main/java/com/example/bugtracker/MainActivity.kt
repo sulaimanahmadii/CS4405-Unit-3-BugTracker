@@ -47,7 +47,7 @@ fun BugTracker() {
     fun persist() { drafts.edit().putString("title", title).putString("description", description)
         .putString("status", status).putString("priority", priority).putString("id", editId).apply() }
     fun reset() { title = ""; description = ""; editId = null; status = "Open"; priority = "Medium"; persist() }
-    val pending = bugs.count { it.dirty }
+    val pending by repo.pendingCount.observeAsState(0)
     Scaffold(topBar = { TopAppBar(title = { Text("BugTracker") }, actions = {
         TextButton(onClick = { Sync.enqueue(context) }) { Text("Sync now") }
     }) }) { padding ->
@@ -55,14 +55,14 @@ fun BugTracker() {
             item {
                 Text("Offline first · $pending pending", style = MaterialTheme.typography.titleMedium)
                 val active = work.any { !it.state.isFinished }
-                Text(if (active) "Sync queued / running — retries automatically" else context.getSharedPreferences("sync", Context.MODE_PRIVATE).getString("message", "Ready to sync") ?: "Ready", style = MaterialTheme.typography.bodySmall)
+                Text(if (active && work.any { it.runAttemptCount > 0 }) "Server unavailable — automatic retry queued" else if (active) "Sync queued / running — retries automatically" else context.getSharedPreferences("sync", Context.MODE_PRIVATE).getString("message", "Ready to sync") ?: "Ready", style = MaterialTheme.typography.bodySmall)
             }
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (editId == null) "Report a bug" else "Edit bug", style = MaterialTheme.typography.titleLarge)
-                        OutlinedTextField(title, { title = it; persist() }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-                        OutlinedTextField(description, { description = it; persist() }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                        OutlinedTextField(title, { title = it; persist() }, label = { Text("Title") }, modifier = Modifier.fillMaxWidth(), enabled = !busy, singleLine = true)
+                        OutlinedTextField(description, { description = it; persist() }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth(), enabled = !busy, minLines = 2)
                         Text("Status")
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("Open", "In progress", "Closed").forEach { value ->
