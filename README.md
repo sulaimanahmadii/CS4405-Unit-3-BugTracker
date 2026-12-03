@@ -1,5 +1,7 @@
 # CS4405 - Unit 3 - BugTracker
 
+This project was developed for the Unit 3 assignment in **CS4405 - Mobile Applications** at the **University of the People**. It demonstrates offline issue tracking with Room, Retrofit synchronization, lifecycle state preservation, WorkManager retries, and a branch-based Git workflow.
+
 Android Studio project: Kotlin + Jetpack Compose, package `com.example.bugtracker`, minimum API 26.
 
 ## Run the demo
